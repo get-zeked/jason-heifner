@@ -9,4 +9,4 @@ Jason Heifner's site, served by GitHub Pages at https://jason.thinkabstrakt.com
 - `archivo-*.woff` are the three Archivo cuts the page uses, built from the variable font (SIL Open Font License, see `ARCHIVO-OFL.txt`).
 - `CNAME` sets the custom domain. Pushing to `main` redeploys.
 
-Still to connect: `FORM_ENDPOINT` and `SOCIAL` at the top of the script in `index.html`.
+The work and speaking links use the same inquiry form in `index.html`. Set `FORM_ENDPOINT` to a receiver approved for Jason's inquiries and verify a test request reaches the monitored destination. While the setting is empty, the page shows Jason's LinkedIn profile in place of the form.
