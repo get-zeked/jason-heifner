@@ -309,7 +309,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .path-detail p{color:#1E1E18}
 .path-detail.swap{animation:swap .4s var(--ease)}
 @keyframes swap{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-form.contact{background:var(--black);color:var(--white);padding:clamp(26px,3.4vw,46px);box-shadow:14px 14px 0 rgba(7,8,8,.22)}
+.contact{background:var(--black);color:var(--white);padding:clamp(26px,3.4vw,46px);box-shadow:14px 14px 0 rgba(7,8,8,.22)}
 .form-title{font-size:clamp(44px,4.6vw,68px);margin-bottom:6px}
 .fields{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:26px}
 .field{display:flex;flex-direction:column;gap:7px}
@@ -622,7 +622,7 @@ footer{padding:clamp(70px,9vw,120px) 0 34px;overflow:hidden}
   <div class="wrap work-grid">
     <div>
       <h2 class="display h2">Your move.</h2>
-      <p class="lede">Tell Jason who you are and what you want. Every request goes to him and his team.</p>
+      <p class="lede">Choose what you’d like to work on with Jason.</p>
       <div class="paths" role="tablist" aria-label="Choose how you'd like to work together">
         <button class="path" role="tab" aria-selected="true" data-key="shop">I own a shop <small>Partnership</small></button>
         <button class="path" role="tab" aria-selected="false" data-key="roof">I'm in roofing <small>Roofcast</small></button>
@@ -633,7 +633,12 @@ footer{padding:clamp(70px,9vw,120px) 0 34px;overflow:hidden}
       <div class="path-detail" id="pathDetail" role="tabpanel" aria-live="polite"></div>
     </div>
 
-    <form class="contact" id="contactForm" novalidate>
+    <div class="contact" id="contactUnavailable">
+      <h3 class="display form-title">Contact Jason</h3>
+      <p class="dim">The inquiry form is currently unavailable.</p>
+      <div class="form-foot"><a class="btn btn-y" href="https://www.linkedin.com/in/jason-heifner-920254186"><span>Find Jason on LinkedIn</span></a></div>
+    </div>
+    <form class="contact" id="contactForm" method="post" hidden novalidate>
       <h3 class="display form-title">Get in the room</h3>
       <p class="dim" style="font-size:14px">Everything but company is required.</p>
       <div class="fields">
@@ -668,6 +673,7 @@ footer{padding:clamp(70px,9vw,120px) 0 34px;overflow:hidden}
     <div class="foot-row">
       <span>&copy; <span id="yr">2026</span> Jason Heifner. Dallas, TX and Phoenix, AZ.</span>
       <div class="foot-links" id="footLinks">
+        <a href="https://www.linkedin.com/in/jason-heifner-920254186" target="_blank" rel="noopener">LinkedIn</a>
         <a href="https://getpanelops.com" target="_blank" rel="noopener">Panel Ops</a>
         <a href="#speaking">Speaking</a>
         <a href="ai/">AI systems</a>
@@ -680,9 +686,7 @@ footer{padding:clamp(70px,9vw,120px) 0 34px;overflow:hidden}
 
 <script>
 (()=>{
-/* ---- settings to fill in on deploy ---- */
-const FORM_ENDPOINT = "";            // form backend URL; until set, the form tells visitors nothing was sent
-const SOCIAL = {Instagram:"",TikTok:"",YouTube:"",Facebook:"",LinkedIn:""}; // full profile URLs; empty ones stay hidden
+const FORM_ENDPOINT = ""; // Set after the inquiry destination is confirmed.
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const lite = matchMedia('(max-width: 900px), (pointer: coarse)').matches; // phones and tablets: lighter effects
@@ -691,8 +695,6 @@ const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
 const $=id=>document.getElementById(id);
 $('yr').textContent=new Date().getFullYear();
-const fl=$('footLinks');
-Object.entries(SOCIAL).reverse().forEach(([k,u])=>{if(!u)return;const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';a.textContent=k;fl.prepend(a)});
 
 /* ---------- HERO layout: name splits around his head ---------- */
 const hero=$('hero'),hName=$('heroName'),hn1=$('hn1'),hn2=$('hn2'),photo=$('heroPhoto'),glow=$('heroGlow');
@@ -871,7 +873,7 @@ form.addEventListener('submit',async e=>{
   e.preventDefault();
   const missing=[...form.querySelectorAll('[required]')].filter(i=>!i.value.trim()||(i.type==='email'&&!/^\S+@\S+\.\S+$/.test(i.value)));
   if(missing.length){statusEl.className='form-status err';statusEl.textContent=missing[0].id==='f-email'&&missing[0].value?'Enter a full email address, like name@company.com.':'Add your name, email and a short message to send your request.';missing[0].focus();return}
-  if(!FORM_ENDPOINT){statusEl.className='form-status err';statusEl.textContent='This form isn’t connected yet, so nothing was sent.';return}
+  if(!FORM_ENDPOINT)return;
   statusEl.className='form-status';statusEl.textContent='Sending…';
   try{
     const r=await fetch(FORM_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(form)))});
@@ -879,6 +881,11 @@ form.addEventListener('submit',async e=>{
     form.reset();setPath('shop');statusEl.className='form-status ok';statusEl.textContent='Request sent. Jason’s team will reply by email.';
   }catch(_){statusEl.className='form-status err';statusEl.textContent='Your request didn’t go through. Check your connection and send it again.'}
 });
+
+if(FORM_ENDPOINT){
+  form.hidden=false;
+  $('contactUnavailable').hidden=true;
+}
 
 /* ---------- scroll choreography ---------- */
 const nav=$('nav'),heroCopy=$('heroCopy');
